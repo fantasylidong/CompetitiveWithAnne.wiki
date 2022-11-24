@@ -17,6 +17,7 @@
 主要修改位置是：
 1. cfg/cfgogl/annehappy/mapinfo.txt cfg/cfgogl/witchparty/mapinfo.txt cfg/cfgogl/allcharger/mapinfo.txt
 2. cfg/cfgogl/hunter/mapinfo.txt cfg/cfgogl/alone/mapinfo.txt
+
 就是因为单人模式和多人模式机关小僵尸数量不同，导致有2个需要修改
 
 接着以annehappy模式的mapinfo为例
