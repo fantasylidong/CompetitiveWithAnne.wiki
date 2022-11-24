@@ -8,6 +8,8 @@
 > Github注册网址： https://github.com/join
 2. 注册完成后进入本项目： https://github.com/fantasylidong/CompetitiveWithAnne/
 3. 接着，点一下右上角的fork，fork本项目进行修改
+<img width="308" alt="image" src="https://user-images.githubusercontent.com/22582796/203806723-c5fc042e-adab-4d2a-a58d-83592c647e99.png">
+
 到这一步，初始步骤就完成了
 
 # 修改想要禁用的tank位置
