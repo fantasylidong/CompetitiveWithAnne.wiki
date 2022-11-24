@@ -10,7 +10,18 @@
 3. 接着，点一下右上角的fork，fork本项目进行修改
 <img width="308" alt="image" src="https://user-images.githubusercontent.com/22582796/203806723-c5fc042e-adab-4d2a-a58d-83592c647e99.png">
 
-到这一步，初始步骤就完成了
+4. 下载Github Desktop，下载地址：https://desktop.github.com/
+5. 下载之后登录你刚刚注册得Github项目，然后下载你fork的项目：
+选择clone Repository
+
+<img width="682" alt="image" src="https://user-images.githubusercontent.com/22582796/203807798-0c008a2b-0445-43a6-a7dd-dd117b883eec.png">
+
+选择你刚刚fork的Repository
+
+<img width="253" alt="image" src="https://user-images.githubusercontent.com/22582796/203807930-e8b80dab-c86e-4b4e-b6f0-3b197a577e8a.png">
+
+
+**到这一步，初始步骤就完成了**
 
 # 修改想要禁用的tank位置
 因为AnneHappy有5个模式，所以需要修改5个对应对应位置，但是只需要更改2个，其他的都一样，做好复制就行。
@@ -97,8 +108,8 @@
 <img width="660" alt="image" src="https://user-images.githubusercontent.com/22582796/203804220-6920c9a2-add5-44dd-8139-874b83c94284.png">
 
 接着你会来到这个界面，你要确定 
-*Base Repository*  是 fantasylidong/CompetitiveWithAnne
-*Head Repository*  是 你名字/CompetitiveWithAnne
+**Base Repository**  是 fantasylidong/CompetitiveWithAnne
+**Head Repository** 是 你名字/CompetitiveWithAnne
 如图
 
 <img width="821" alt="image" src="https://user-images.githubusercontent.com/22582796/203804958-2bb9ca6f-b9b4-4aa6-8835-8aeea79ba905.png">
