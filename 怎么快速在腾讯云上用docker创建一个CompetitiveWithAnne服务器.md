@@ -29,6 +29,18 @@ chmod -R 777 /keep/
 `docker pull morzlee/l4d2:latest`
 这一步是把docker下载下来，比较大，因为包含了求生之路2服务器端，所以有5个多g，但是腾讯云有docker镜像，下载大概只需要5-8分钟，远比steamcmd下载要快，而且不会断联
 
+## 系统防火墙放行
+云服务器有2层防火墙，第一层是腾讯控制的，就是安全组，前面我们已经放行了，第二层是系统的防火墙，这一步就是打开系统的防火墙.
+```bash
+//Linux操作系统的防火墙，大部分用的都是iptables,假如我们要放行的端口是2330，命令如下：
+iptables -I INPUT -p tcp --dport 2333 -j ACCEPT iptables -I INPUT -p udp --dport 2333 -j ACCEPT
+//也可以用分号来放行多个连续端口
+iptables -I INPUT -p tcp --dport 2330:2350 -j ACCEPT iptables -I INPUT -p udp --dport 2330:2350 -j ACCEPT
+//这个只能不重启使用，想要重启后依然放行端口，安装iptables-persistent
+apt-get install iptables-persistent
+netfilter-persistent save 
+netfilter-persistent reload
+```
 # 部署
 > 上面的步骤全部做完之后，我们就完成了初始的全部步骤，接下来就很轻松了，一条命令就能开服，但是为了方便自己的管理，我还是建议使用下面的脚本来管理，免得以后自己更新服务器的时候还要重新来找，麻烦。
 ## 创建脚本
@@ -44,6 +56,89 @@ PS：如果没有nano 命令，使用 `apt update && apt install nano` 进行安
 然后复制这段进去
 ```bash
 #!/bin/bash
-docker run --ulimit core=0 --net=host -e cloud=true -e TZ=Asia/Shanghai -e password="你的rcon密码" -e mysql="你的mysql数据库连接地址" -e mysqlport="你的数据连接端口" -e steamgroup="你的steam组号" -e PORT=2332 -e hostname="你的服务器名字" -e MAP="c2m1_highway" -e REGION=255 -e plugin="zone" -e steamid="你的steamid" -e steam64="你的stem64位id" -v "/keep":"/map" --name anne --restart=always morzlee/l4d2:latest &
-docker run --ulimit core=0 --net=host -e cloud=true -e TZ=Asia/Shanghai -e password="12345678" -e mysql="123.123.123.123" -e mysqlport="3306" -e steamgroup="123123" -e PORT=2333 -e hostname="Anne电信云服#4" -e MAP="c2m1_highway" -e REGION=255 -e plugin="zone" -e steamid="STEAM_1:0:12345678" -e steam64="1234567891234567891" -v "/keep":"/map" --name anne2 --restart=always morzlee/l4d2:latest &
+docker run --ulimit core=0 --net=host -e cloud=true -e TZ=Asia/Shanghai -e password="12345678" -e mysql="123.123.123.123" -e mysqlport="3306" -e mysqluser="root" -e mysqlpassword="test123" -e steamgroup="123123" -e PORT=2333 -e hostname="Anne电信云服#4" -e MAP="c2m1_highway" -e REGION=255 -e plugin="zone" -e steamid="STEAM_1:0:12345678" -e steam64="1234567891234567891" -v "/keep":"/map" --name anne2 --restart=always morzlee/l4d2:latest &
 ```
+指令解释
+```bash
+--ulimit core=0 代表无限制使用cpu
+--net=host 使用和本机一样的网络，不过桥接
+-e cloud=true 是不是云服务器，会把服务器fps改为无限制，同步率改到0.03，这样修改是因为云服的性能不行，如果你觉得你服务器性能好，可以改为false
+-e TZ=Asia/Shanghai 使用上海时区
+-e password="你的rcon密码" 
+-e mysqlexist="false" 如果你没有mysql数据库，加上这条，这条命令会把插件包必须需要mysql数据库的插件删除，如果有,就把这条命令删除
+-e mysql="你的mysql数据库连接地址" 
+-e mysqlport="你的数据连接端口" 
+-e mysqluser="你的数据库连接用户名"
+-e mysqlpassword="你的数据库连接密码"
+-e steamgroup="你的steam组号" 
+-e PORT=2332 服务器端口
+-e hostname="你的服务器名字" 
+-e MAP="c2m1_highway" 开服之后的默认地图
+-e REGION=255 全世界可以匹配
+-e plugin="zone" 插件包为zone插件包
+-e steamid="你的steamid" 
+-e steam64="你的stem64位id" 用来查看崩服原因，如果崩服可以到这网站：https://crash.limetech.org/ 查看崩服原因，不会解决发issue，发送mini_dump文件
+-v "/keep":"/map" /keep为服务器的路径，/map为求生之路2容器内的路径，容器开启后，容器会把/map里的文件软链接到addons/文件夹，但是新增地图之后，需要重启docker后才能增加新地图
+--name anne 容器的名字
+--restart=always 开机启动
+morzlee/l4d2:latest docker镜像名字
+& 后台启动
+如果需要多开，你就把docker run这一条命令复制换行粘贴后改一下port，hostname和--name的值就可以了
+```
+### 重启全部服务器脚本 restart.sh
+#### 创建 && 给权限 && 编辑文件
+```bash
+touch restart.sh
+chmod +x restart.sh
+nano restart.sh
+```
+
+然后复制这段进去
+```bash
+#!/bin/bash
+docker restart anne anne2 anne3 anne4
+#PS:anne anne2 anne3 anne4表示你上面start.sh所包含的--name名字，开了几个全部写上
+```
+也可以单独重启 `docker restart 想重启的容器--name`
+### 自动更新容器脚本 autoupdate.sh
+#### 创建 && 给权限 && 编辑文件
+```bash
+touch autoupdate.sh
+chmod +x autoupdate.sh
+nano autoupdate.sh
+```
+
+然后复制这段进去
+```bash
+#!/bin/bash
+docker stop anne anne2 anne3 anne4
+docker rm anne anne2 anne3 anne4
+docker image rm morzlee/l4d2:latest
+docker pull morzlee/l4d2:latest
+bash start.sh
+#PS:anne anne2 anne3 anne4表示你上面start.sh所包含的--name名字，开了几个全部写上，一定要全部写上，否则docker会重复下载docker镜像占用服务器空间
+```
+
+## 高级操作
+### 进入容器内精细化修改
+如果这些可定制的内容还不够，你还想修改其他东西，那就要求你自己进入docker容器内进行操作。
+```bash
+// 进入容器
+docker exec -ti -u root anne bash 
+ps: anne为你想要操作的容器名字
+然后你就像操作linux一样，操作这个容器，修改完成后。
+exit
+输入exit退出容器返回正常服务器
+```
+### windows开服
+你的电脑如果支持虚拟化，也是可以用windows开服的，我就不提供具体操作了，可以看看我曾经的视频和专栏
+[怎么快速用Docker部署l4d2 anne药役服务器](https://www.bilibili.com/video/BV1kM4y1c7WX/)
+[github项目文档](https://github.com/fantasylidong/l4d2-docker)
+有一些坑需要你自己踩
+
+### 修改advertisement文件
+把原来项目addons/sourcemod/config/里 advertisement开头的两个文件上传到服务器/keep路径
+然后修改好，就可以了，但是要求cloud环境变量为true
+
+# 付费服务
+如果你不想docker有镜像更新需要手动更新，可以联系qq：918899283, 增加docker自动更新功能，一年费用50.需要你自己完成上面步骤，如果全部我来做，会有部署费用
