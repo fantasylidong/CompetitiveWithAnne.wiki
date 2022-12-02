@@ -1,0 +1,141 @@
+```bash
+# Copyright (c) 2014, 2021, Oracle and/or its affiliates.
+#
+# This program is free software; you can redistribute it and/or modify
+# it under the terms of the GNU General Public License, version 2.0,
+# as published by the Free Software Foundation.
+#
+# This program is also distributed with certain software (including
+# but not limited to OpenSSL) that is licensed under separate terms,
+# as designated in a particular file or component or in included license
+# documentation.  The authors of MySQL hereby grant you an additional
+# permission to link the program and your derivative works with the
+# separately licensed software that they have included with MySQL.
+#
+# This program is distributed in the hope that it will be useful,
+# but WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+# GNU General Public License, version 2.0, for more details.
+#
+# You should have received a copy of the GNU General Public License
+# along with this program; if not, write to the Free Software
+# Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301 USA
+
+#
+# The MySQL  Server configuration file.
+#
+# For explanations see
+# http://dev.mysql.com/doc/mysql/en/server-system-variables.html
+
+[mysqld]
+port=12345
+pid-file	= /var/run/mysqld/mysqld.pid
+socket		= /var/run/mysqld/mysqld.sock
+datadir		= /var/lib/mysql
+#log-error	= /var/log/mysql/error.log
+# By default we only accept connections from localhost
+bind-address	= 0.0.0.0
+# Disabling symbolic-links is recommended to prevent assorted security risks
+symbolic-links=0
+max_allowed_packet              = 256M
+max_connect_errors              = 1000000
+tmpdir                          = /tmp
+
+# === InnoDB Settings ===
+default_storage_engine          = InnoDB
+innodb_buffer_pool_instances    = 1     # Use 1 instance per 1GB of InnoDB pool size - max is 64
+innodb_buffer_pool_size         = 1G    # Use up to 70-80% of RAM
+innodb_file_per_table           = 1
+innodb_flush_log_at_trx_commit  = 0
+innodb_flush_method             = O_DIRECT
+innodb_log_buffer_size          = 16M
+innodb_log_file_size            = 512M
+innodb_stats_on_metadata        = 0
+
+innodb_temp_data_file_path     = ibtmp1:64M:autoextend:max:20G # Control the maximum size for the ibtmp1 file
+innodb_thread_concurrency      = 4     # Optional: Set to the number of CPUs on your system (minus 1 or 2) to better
+
+innodb_read_io_threads          = 64
+innodb_write_io_threads         = 64
+
+query_cache_limit              = 4M    # UPD
+query_cache_size               = 64M   # UPD
+query_cache_type               = 1     # Enabled by default
+
+key_buffer_size                 = 32M   # UPD
+
+low_priority_updates            = 1
+concurrent_insert               = 2
+
+# === Connection Settings ===
+max_connections                 = 250   # UPD - Important: high no. of connections = high RAM consumption
+
+back_log                        = 512
+thread_cache_size               = 100
+thread_stack                    = 192K
+
+interactive_timeout             = 180
+wait_timeout                    = 180
+
+# === Buffer Settings ===
+# Handy tip for managing your database's RAM usage:
+# The following values should be treated carefully as they are added together and then multiplied by your "max_connections" value.
+# Other options will also add up to RAM consumption (e.g. tmp_table_size). So don't go switching your "join_buffer_size" to 1G, it's harmful & inefficient.
+# Use one of the database diagnostics tools mentioned at the top of this file to count your database's potential total RAM usage, so you know if you are within
+# reasonable limits. Remember that other services will require enough RAM to operate properly (like Apache or PHP-FPM), so set your limits wisely.
+join_buffer_size                = 4M    # UPD
+read_buffer_size                = 3M    # UPD
+read_rnd_buffer_size            = 4M    # UPD
+sort_buffer_size                = 4M    # UPD
+
+# === Table Settings ===
+# In systemd managed systems like Ubuntu 16.04+ or CentOS 7+, you need to perform an extra action for table_open_cache & open_files_limit
+# to be overriden (also see comment next to open_files_limit).
+# E.g. for MySQL 5.7, please check: https://dev.mysql.com/doc/refman/5.7/en/using-systemd.html
+# and for MariaDB check: https://mariadb.com/kb/en/library/systemd/
+table_definition_cache          = 40000 # UPD
+table_open_cache                = 40000 # UPD
+open_files_limit                = 60000 # UPD - This can be 2x to 3x the table_open_cache value or match the system's
+                                        # open files limit usually set in /etc/sysctl.conf and /etc/security/limits.conf
+                                        # In systemd managed systems this limit must also be set in:
+                                        # - /etc/systemd/system/mysql.service.d/override.conf (for MySQL 5.7+ in Ubuntu) or
+                                        # - /etc/systemd/system/mysqld.service.d/override.conf (for MySQL 5.7+ in CentOS) or
+                                        # - /etc/systemd/system/mariadb.service.d/override.conf (for MariaDB)
+                                        # otherwise changing open_files_limit will have no effect.
+                                        #
+                                        # To edit the right file execute:
+                                        # $ systemctl edit mysql (or mysqld or mariadb)
+                                        # and set "LimitNOFILE=" to something like 100000 or more (depending on your system limits for MySQL)
+                                        # or use "LimitNOFILE=infinity" for MariaDB only.
+                                        # Finally merge the changes with:
+                                        # $ systemctl daemon-reload; systemctl restart mysql (or mysqld or mariadb)
+
+max_heap_table_size             = 128M  # Increase to 256M or 512M if you have lots of temporary tables because of missing indices in JOINs
+tmp_table_size                  = 128M  # Use same value as max_heap_table_size
+
+# === Search Settings ===
+ft_min_word_len                 = 3     # Minimum length of words to be indexed for search results
+
+# === Binary Logging ===
+disable_log_bin                 = 1     # Binary logging disabled by default
+#log_bin                                # To enable binary logging, uncomment this line & only one of the following 2 lines
+                                        # that corresponds to your actual MySQL/MariaDB version.
+                                        # Remember to comment out the line with "disable_log_bin".
+#expire_logs_days               = 1     # Keep logs for 1 day - For MySQL 5.x & MariaDB before 10.6 only
+#binlog_expire_logs_seconds     = 86400 # Keep logs for 1 day (in seconds) - For MySQL 8+ & MariaDB 10.6+ only
+# Logging
+log_error                       = /var/lib/mysql/mysql_error.log
+log_queries_not_using_indexes   = 1
+long_query_time                 = 5
+slow_query_log                  = 0     # Disabled for production
+slow_query_log_file             = /var/lib/mysql/mysql_slow.log
+
+[mysqldump]
+# Variable reference
+# For MySQL 5.7: https://dev.mysql.com/doc/refman/5.7/en/mysqldump.html
+# For MariaDB:   https://mariadb.com/kb/en/library/mysqldump/
+quick
+quote_names
+max_allowed_packet              = 64M
+column-statistics               = 0
+```
