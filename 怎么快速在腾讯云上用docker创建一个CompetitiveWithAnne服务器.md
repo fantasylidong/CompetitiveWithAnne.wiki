@@ -119,6 +119,15 @@ bash start.sh
 #PS:anne anne2 anne3 anne4表示你上面start.sh所包含的--name名字，开了几个全部写上，一定要全部写上，否则docker会重复下载docker镜像占用服务器空间
 ```
 
+### 命令介绍
+PS：这些命令需要是root用户，且在/root/路径下使用
+```bash
+./start.sh
+./restart.sh
+./update.sh
+```
+开启服务器只要输入./start.sh就可以了
+
 ## 高级操作
 ### 进入容器内精细化修改
 如果这些可定制的内容还不够，你还想修改其他东西，那就要求你自己进入docker容器内进行操作。
