@@ -149,5 +149,8 @@ exit
 把原来项目addons/sourcemod/config/里 advertisement开头的两个文件上传到服务器/keep路径
 然后修改好，就可以了，但是要求cloud环境变量为true
 
+### 增加更多的管理员
+把修改好后的admins_simple.ini文件放到/keep文件夹，docker重建之后会复制过去
+
 # 付费服务
 如果你不想docker有镜像更新需要手动更新，可以联系qq：918899283, 增加docker自动更新功能，一年费用50.需要你自己完成上面步骤，如果全部我来做，会有部署费用
