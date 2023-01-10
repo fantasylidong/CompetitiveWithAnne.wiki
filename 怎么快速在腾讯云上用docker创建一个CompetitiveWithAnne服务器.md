@@ -160,7 +160,6 @@ ps: anne为你想要操作的容器名字
 // 同步Anne包的github更新
 git -C /home/louis/CompetitiveWithAnne/ pull
 PS: 注意有没有更新成功
-<img width="373" alt="image" src="https://user-images.githubusercontent.com/22582796/211453752-5ef06451-8fbc-4729-ac5b-2471ee8d36d7.png">
 //删除已有插件包
 rm -rf /home/louis/l4d2/left4dead2/addons/sourcemod/
 exit
@@ -168,7 +167,8 @@ exit
 //重启容器安装更新后的插件包
 docker restart anne
 ```
-
+更新失败的输出
+<img width="373" alt="image" src="https://user-images.githubusercontent.com/22582796/211453752-5ef06451-8fbc-4729-ac5b-2471ee8d36d7.png">
 
 # 付费服务
 如果你不想docker有镜像更新需要手动更新，可以联系qq：918899283, 增加docker自动更新功能，一年费用50.需要你自己完成上面步骤，如果全部我来做，会有部署费用
