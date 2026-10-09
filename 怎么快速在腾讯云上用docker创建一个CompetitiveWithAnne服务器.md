@@ -56,7 +56,7 @@ PS：如果没有nano 命令，使用 `apt update && apt install nano` 进行安
 然后复制这段进去
 ```bash
 #!/bin/bash
-docker run --ulimit core=0 --net=host -e cloud=true -e TZ=Asia/Shanghai -e password="12345678" -e mysql="123.123.123.123" -e mysqlport="3306" -e mysqluser="root" -e mysqlpassword="test123" -e steamgroup="123123" -e PORT=2333 -e hostname="Anne电信云服#4" -e MAP="c2m1_highway" -e REGION=255 -e plugin="zone" -e steamid="STEAM_1:0:12345678" -e steam64="1234567891234567891" -v "/keep":"/map" --name anne2 --restart=always morzlee/l4d2:latest &
+docker run --ulimit core=0 --net=host -e cloud=true -e TZ=Asia/Shanghai -e mysql_exists=true -e password="12345678" -e mysql="123.123.123.123" -e mysqlport="3306" -e mysqluser="root" -e mysqlpassword="test123" -e steamgroup="123123" -e PORT=2333 -e hostname="Anne电信云服#4" -e MAP="c2m1_highway" -e REGION=255 -e plugin="zone" -e steamid="STEAM_1:0:12345678" -e steam64="1234567891234567891" -v "/keep":"/map" --name anne2 --restart=always morzlee/l4d2:latest &
 ```
 指令解释
 ```bash
